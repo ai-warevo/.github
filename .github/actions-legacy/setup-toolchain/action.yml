@@ -66,7 +66,7 @@ outputs:
     description: 'Arguments for cmake-build extra_args (no spaces inside a single argument)'
     value: ${{ steps.args.outputs.cmake_args }}
   compiler:
-    description: 'C++ compiler name (e.g. g++-15, clang++-18)'
+    description: 'C++ compiler name (e.g. g++-15, clang++-22)'
     value: ${{ steps.args.outputs.compiler }}
   stdlib:
     description: 'Standard library (libc++, libstdc++)'
@@ -162,12 +162,12 @@ runs:
         set -euo pipefail
         case "$TOOLCHAIN" in
           clang22-libcxx)
-            CXX="clang++-18"
+            CXX="clang++-22"
             STL_FLAGS="-stdlib=libc++ -fexperimental-library"
             LINKER_FLAGS="-stdlib=libc++"
             ;;
           clang22-libstdcxx)
-            CXX="clang++-18"
+            CXX="clang++-22"
             STL_FLAGS="-stdlib=libstdc++"
             LINKER_FLAGS="-stdlib=libstdc++"
             ;;

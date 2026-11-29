@@ -94,8 +94,8 @@ make test PRESET=gcc-15-debug
 | `gcc-15-asan` | g++-15 | `-fsanitize=address,undefined` | Memory safety checks |
 | `gcc-15-tsan` | g++-15 | `-fsanitize=thread` | Race condition detection |
 | `gcc-15-coverage` | g++-15 | `--coverage` | Code coverage analysis |
-| `clang22-libcxx-debug` | clang++-18 | `-stdlib=libc++` | Clang + libc++ |
-| `clang22-libstdcxx-debug` | clang++-18 | `-stdlib=libstdc++` | Clang + libstdc++ |
+| `clang22-libcxx-debug` | clang++-22 | `-stdlib=libc++` | Clang + libc++ |
+| `clang22-libstdcxx-debug` | clang++-22 | `-stdlib=libstdc++` | Clang + libstdc++ |
 | `msvc-debug` | MSVC | `/W4` | Windows builds |
 
 ### Coverage

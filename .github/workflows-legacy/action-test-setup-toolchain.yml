@@ -31,7 +31,7 @@ jobs:
       - name: validate
         run: |
           set -euo pipefail
-          echo "${{ steps.tc.outputs.cmake_args }}" | grep -q "clang++-18" || \
+          echo "${{ steps.tc.outputs.cmake_args }}" | grep -q "clang++-22" || \
             { echo "::error::compiler mismatch"; exit 1; }
           echo "${{ steps.tc.outputs.stdlib }}" = "libc++" || \
             { echo "::error::stdlib mismatch"; exit 1; }

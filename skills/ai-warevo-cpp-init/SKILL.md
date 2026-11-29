@@ -397,7 +397,7 @@ cmake --build build
 
 **Symptom**:
 ```
-sh: clang++-18: command not found
+sh: clang++-22: command not found
 sh: make: command not found
 ```
 

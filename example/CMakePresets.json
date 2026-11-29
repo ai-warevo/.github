@@ -76,17 +76,17 @@
     },
 
     {
-      "name": "clang18-base",
+      "name": "clang22-base",
       "hidden": true,
       "inherits": "base",
       "cacheVariables": {
-        "CMAKE_CXX_COMPILER": "clang++-18"
+        "CMAKE_CXX_COMPILER": "clang++-22"
       }
     },
     {
       "name": "clang22-libcxx-base",
       "hidden": true,
-      "inherits": "clang18-base",
+      "inherits": "clang22-base",
       "cacheVariables": {
         "CMAKE_CXX_FLAGS": "-stdlib=libc++",
         "CMAKE_EXE_LINKER_FLAGS": "-stdlib=libc++ -lc++abi"
@@ -104,7 +104,7 @@
     {
       "name": "clang22-libstdcxx-base",
       "hidden": true,
-      "inherits": "clang18-base",
+      "inherits": "clang22-base",
       "cacheVariables": {
         "CMAKE_CXX_FLAGS": "-stdlib=libstdc++"
       }

@@ -25,8 +25,8 @@ Supported toolchains: `clang22-libcxx`, `clang22-libstdcxx`, `gcc15`, `msvc`.
 
 | Parameter | Description | Example |
 | :--- | :--- | :--- |
-| `cmake_args` | Arguments for `cmake-build` `extra_args` (no spaces inside a single argument) | `-GNinja -DCMAKE_CXX_COMPILER=clang++-18 -DCMAKE_CXX_FLAGS=-stdlib=libc++ -fexperimental-library -DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++ -DCMAKE_SHARED_LINKER_FLAGS=-stdlib=libc++` |
-| `compiler` | C++ compiler name | `clang++-18` |
+| `cmake_args` | Arguments for `cmake-build` `extra_args` (no spaces inside a single argument) | `-GNinja -DCMAKE_CXX_COMPILER=clang++-22 -DCMAKE_CXX_FLAGS=-stdlib=libc++ -fexperimental-library -DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++ -DCMAKE_SHARED_LINKER_FLAGS=-stdlib=libc++` |
+| `compiler` | C++ compiler name | `clang++-22` |
 | `stdlib` | Standard library | `libc++` |
 
 ## Usage example
