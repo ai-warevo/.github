@@ -90,10 +90,10 @@ jobs:
             container: ghcr.io/ai-warevo/ci-cpp23:clang-18-libcxx
           - preset: clang18-libstdcxx-debug
             os: ubuntu-24.04
-            container: ghcr.io/ai-warevo/ci-cpp23:clang-18-libstdc
+            container: ghcr.io/ai-warevo/ci-cpp23:clang-18-libstdcxx
           - preset: clang18-libstdcxx-release
             os: ubuntu-24.04
-            container: ghcr.io/ai-warevo/ci-cpp23:clang-18-libstdc
+            container: ghcr.io/ai-warevo/ci-cpp23:clang-18-libstdcxx
           - preset: msvc-debug
             os: windows-latest
             container: ''
