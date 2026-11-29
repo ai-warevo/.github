@@ -14,6 +14,15 @@ Maintainer notes:
 
 ## [Unreleased]
 
+## [2.0.6] - 2026-11-29
+
+### Fixed
+
+- example
+- example
+- example
+- example
+
 ## [2.0.5] - 2026-11-28
 
 ### Fixed
