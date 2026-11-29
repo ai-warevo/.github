@@ -9,13 +9,13 @@ Sets up a C++ toolchain (compiler, standard library, sanitizer) and emits CMake 
 - **Container mode** (`container_mode: true`): skips installation, only emits CMake arguments. Used in custom containers (e.g. `ghcr.io/ai-warevo/ci-cpp23`) where compilers are pre-installed.
 - **Native mode** (default on GitHub-hosted runners): installs the toolchain via `apt-get` or MSVC Dev Cmd.
 
-Supported toolchains: `clang18-libcxx`, `clang18-libstdcxx`, `gcc15`, `msvc`.
+Supported toolchains: `clang22-libcxx`, `clang22-libstdcxx`, `gcc15`, `msvc`.
 
 ## Input parameters (`inputs`)
 
 | Parameter | Description | Required | Default |
 | :--- | :--- | :---: | :--- |
-| `toolchain` | `clang18-libcxx` \| `clang18-libstdcxx` \| `gcc15` \| `msvc` | Yes | — |
+| `toolchain` | `clang22-libcxx` \| `clang22-libstdcxx` \| `gcc15` \| `msvc` | Yes | — |
 | `container_mode` | Skip installation, only compute CMake args | No | Auto-detected (no `sudo` = container) |
 | `sanitizer` | Sanitizer: `address`, `thread`, `memory`, `undefined` | No | None |
 | `sanitizer_runtime` | Install clang sanitizer runtimes (`libclang-rt-18-dev`) | No | `false` |
@@ -37,7 +37,7 @@ Supported toolchains: `clang18-libcxx`, `clang18-libstdcxx`, `gcc15`, `msvc`.
 - id: tc
   uses: ai-warevo/<repo>/.github/actions/setup-toolchain@6cae36f7fe728c23b1a6170d09d6dace55edea77
   with:
-    toolchain: clang18-libcxx
+    toolchain: clang22-libcxx
     container_mode: true
     sanitizer: address
 - uses: ai-warevo/<repo>/.github/actions/cmake-build@6cae36f7fe728c23b1a6170d09d6dace55edea77
@@ -51,7 +51,7 @@ Supported toolchains: `clang18-libcxx`, `clang18-libstdcxx`, `gcc15`, `msvc`.
 - id: tc
   uses: ai-warevo/<repo>/.github/actions/setup-toolchain@6cae36f7fe728c23b1a6170d09d6dace55edea77
   with:
-    toolchain: clang18-libcxx
+    toolchain: clang22-libcxx
     container_mode: false
     sanitizer_runtime: true
     tools: true

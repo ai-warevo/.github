@@ -96,7 +96,7 @@ jobs:
         id: tc
         uses: ai-warevo/.github/.github/actions/setup-toolchain@main
         with:
-          toolchain: clang18-libstdcxx
+          toolchain: clang22-libstdcxx
           container_mode: true
           sanitizer: address
           sanitizer_runtime: 'true'
@@ -142,14 +142,14 @@ jobs:
         id: tsan
         uses: ai-warevo/.github/.github/actions/setup-tsan@main
         with:
-          toolchain: clang18-libstdcxx
+          toolchain: clang22-libstdcxx
           container_mode: false
 
       - name: Install toolchain
         id: tc
         uses: ai-warevo/.github/.github/actions/setup-toolchain@main
         with:
-          toolchain: clang18-libstdcxx
+          toolchain: clang22-libstdcxx
           container_mode: false
           sanitizer: thread
           sanitizer_runtime: 'true'

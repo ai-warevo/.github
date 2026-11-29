@@ -158,7 +158,7 @@ cd "$PROJECT_DIR"
 # If using FetchContent for spdlog/json, increase timeout to avoid network issues
 if grep -q "FetchContent_Declare" CMakeLists.txt; then
   sed -i 's/TIMEOUT 60/TIMEOUT 180/g' CMakeLists.txt || true
-  
+
   # For json, prefer direct download over git clone (faster, more reliable)
   if grep -q "nlohmann_json.*git@github.com" CMakeLists.txt; then
     cat >> CMakeLists.txt << 'EOF'
@@ -231,12 +231,12 @@ Print the project path with status:
    Type:        <project_type>
    Namespace:   <namespace>
    Tests:       $([ "<skip_tests>" = "true" ] && echo "disabled" || echo "enabled")
-   
+
 Next steps:
   cd $PROJECT_DIR
   make build
   make test
-  
+
 See template_cpp/KNOWN_ISSUES_AND_SOLUTIONS.md for troubleshooting FetchContent timeouts
 ```
 
@@ -372,14 +372,14 @@ target_link_libraries(mylib PUBLIC nlohmann_json spdlog::spdlog)
 
 ### Issue: Build preset not available on current platform
 
-**Symptom**: `cmake: unknown preset 'clang18-libcxx'` on Windows.
+**Symptom**: `cmake: unknown preset 'clang22-libcxx'` on Windows.
 
 **Root Cause**: CMakePresets.json includes platform-specific presets without conditions.
 
 **Solution**: Use platform-agnostic preset or specify explicitly:
 ```bash
 cmake --preset default          # Works everywhere
-cmake --preset clang18-libcxx   # Linux/macOS only
+cmake --preset clang22-libcxx   # Linux/macOS only
 cmake --preset msvc             # Windows only
 ```
 

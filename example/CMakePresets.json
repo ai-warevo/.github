@@ -84,7 +84,7 @@
       }
     },
     {
-      "name": "clang18-libcxx-base",
+      "name": "clang22-libcxx-base",
       "hidden": true,
       "inherits": "clang18-base",
       "cacheVariables": {
@@ -93,16 +93,16 @@
       }
     },
     {
-      "name": "clang18-libcxx-debug",
-      "inherits": ["clang18-libcxx-base", "cfg-debug"]
+      "name": "clang22-libcxx-debug",
+      "inherits": ["clang22-libcxx-base", "cfg-debug"]
     },
     {
-      "name": "clang18-libcxx-release",
-      "inherits": ["clang18-libcxx-base", "cfg-release"]
+      "name": "clang22-libcxx-release",
+      "inherits": ["clang22-libcxx-base", "cfg-release"]
     },
 
     {
-      "name": "clang18-libstdcxx-base",
+      "name": "clang22-libstdcxx-base",
       "hidden": true,
       "inherits": "clang18-base",
       "cacheVariables": {
@@ -110,12 +110,12 @@
       }
     },
     {
-      "name": "clang18-libstdcxx-debug",
-      "inherits": ["clang18-libstdcxx-base", "cfg-debug"]
+      "name": "clang22-libstdcxx-debug",
+      "inherits": ["clang22-libstdcxx-base", "cfg-debug"]
     },
     {
-      "name": "clang18-libstdcxx-release",
-      "inherits": ["clang18-libstdcxx-base", "cfg-release"]
+      "name": "clang22-libstdcxx-release",
+      "inherits": ["clang22-libstdcxx-base", "cfg-release"]
     },
 
     {
@@ -141,10 +141,10 @@
     { "name": "gcc-15-release", "configurePreset": "gcc-15-release" },
     { "name": "gcc-15-asan", "configurePreset": "gcc-15-asan" },
     { "name": "gcc-15-tsan", "configurePreset": "gcc-15-tsan" },
-    { "name": "clang18-libcxx-debug", "configurePreset": "clang18-libcxx-debug" },
-    { "name": "clang18-libcxx-release", "configurePreset": "clang18-libcxx-release" },
-    { "name": "clang18-libstdcxx-debug", "configurePreset": "clang18-libstdcxx-debug" },
-    { "name": "clang18-libstdcxx-release", "configurePreset": "clang18-libstdcxx-release" },
+    { "name": "clang22-libcxx-debug", "configurePreset": "clang22-libcxx-debug" },
+    { "name": "clang22-libcxx-release", "configurePreset": "clang22-libcxx-release" },
+    { "name": "clang22-libstdcxx-debug", "configurePreset": "clang22-libstdcxx-debug" },
+    { "name": "clang22-libstdcxx-release", "configurePreset": "clang22-libstdcxx-release" },
     { "name": "msvc-debug", "configurePreset": "msvc-debug", "configuration": "Debug" },
     { "name": "msvc-release", "configurePreset": "msvc-release", "configuration": "Release" }
   ],
@@ -174,10 +174,10 @@
         "TSAN_OPTIONS": "halt_on_error=1"
       }
     },
-    { "name": "clang18-libcxx-debug", "inherits": "test-base", "configurePreset": "clang18-libcxx-debug" },
-    { "name": "clang18-libcxx-release", "inherits": "test-base", "configurePreset": "clang18-libcxx-release" },
-    { "name": "clang18-libstdcxx-debug", "inherits": "test-base", "configurePreset": "clang18-libstdcxx-debug" },
-    { "name": "clang18-libstdcxx-release", "inherits": "test-base", "configurePreset": "clang18-libstdcxx-release" },
+    { "name": "clang22-libcxx-debug", "inherits": "test-base", "configurePreset": "clang22-libcxx-debug" },
+    { "name": "clang22-libcxx-release", "inherits": "test-base", "configurePreset": "clang22-libcxx-release" },
+    { "name": "clang22-libstdcxx-debug", "inherits": "test-base", "configurePreset": "clang22-libstdcxx-debug" },
+    { "name": "clang22-libstdcxx-release", "inherits": "test-base", "configurePreset": "clang22-libstdcxx-release" },
     { "name": "msvc-debug", "inherits": "test-base", "configurePreset": "msvc-debug", "configuration": "Debug" },
     { "name": "msvc-release", "inherits": "test-base", "configurePreset": "msvc-release", "configuration": "Release" }
   ]

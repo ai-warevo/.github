@@ -259,7 +259,7 @@ Maintainer notes:
 ### Fixed
 
 - fixes
-- ASan+UBSan job — use clang18-libstdcxx instead of libc++
+- ASan+UBSan job — use clang22-libstdcxx instead of libc++
 
 ## [1.7.0] - 2026-11-21
 
