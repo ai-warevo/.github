@@ -37,7 +37,7 @@ jobs:
       matrix:
         preset: [gcc-15-asan, gcc-15-tsan]
 
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     env:
       PRESET: ${{ matrix.preset }}
 
@@ -46,17 +46,23 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install GCC 15, Ninja & extra apt packages
+      - name: Install tools
         run: |
-          sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
           sudo apt-get update
           sudo apt-get install -y gcc-15 g++-15 ninja-build ${{ inputs.apt_packages }}
+          # CMake 4.5+ for import std; support
+          curl -sL https://github.com/Kitware/CMake/releases/download/v4.5.0/cmake-4.5.0-linux-x86_64.tar.gz | \
+            sudo tar -xz -C /opt
+          sudo ln -sf /opt/cmake-4.5.0-linux-x86_64/bin/cmake /usr/local/bin/cmake
+          sudo ln -sf /opt/cmake-4.5.0-linux-x86_64/bin/ctest /usr/local/bin/ctest
+          # Conan
+          pip install conan
 
       - name: Custom setup
         if: inputs.setup_cmd != ''
         run: ${{ inputs.setup_cmd }}
 
-      - name: Fix ASLR for TSan/ASan on Ubuntu 24.04
+      - name: Fix ASLR for TSan/ASan on Ubuntu 26.04
         run: sudo sysctl -w vm.mmap_rnd_bits=28
 
       - name: Build
