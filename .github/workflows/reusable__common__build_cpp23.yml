@@ -120,6 +120,11 @@ jobs:
         if: startsWith(matrix.preset, 'msvc')
         uses: ilammy/msvc-dev-cmd@v1
 
+      - name: Install Conan (Windows)
+        if: startsWith(matrix.preset, 'msvc')
+        shell: bash
+        run: pip install conan
+
       - name: Import code signing certificate
         if: inputs.enable_code_signing && contains(inputs.code_sign_presets, matrix.preset)
         uses: ai-warevo/.github/.github/actions/common__setup_code_sign_io@main
