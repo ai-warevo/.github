@@ -115,6 +115,10 @@ jobs:
           fi
 
           git tag -a "v${VERSION}" -m "Release v${VERSION}"
+
+          # Pull with rebase to handle concurrent pushes (e.g. from on_push__main)
+          git pull --rebase origin main
+
           git push origin main --follow-tags
 
           # Combine release notes with footer
