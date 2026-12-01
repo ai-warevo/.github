@@ -64,7 +64,7 @@ jobs:
   build_and_cover:
     name: Build & Coverage
     runs-on: ubuntu-26.04
-    container: ${{ inputs.docker_image_prefix }}3:gcc-15
+    container: ${{ inputs.docker_image_prefix }}:gcc-15
     env:
       PRESET: gcc-15-coverage
 
