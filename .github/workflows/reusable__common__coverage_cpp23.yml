@@ -63,7 +63,7 @@ on:
 jobs:
   build_and_cover:
     name: Build & Coverage
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     container: ${{ inputs.docker_image_prefix }}3:gcc-15
     env:
       PRESET: gcc-15-coverage
@@ -87,7 +87,7 @@ jobs:
   report_and_deploy:
     name: Report & Deploy
     needs: build_and_cover
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
       actions: read

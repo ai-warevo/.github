@@ -64,7 +64,7 @@ on:
 jobs:
   lint:
     name: Lint
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     container: ${{ inputs.docker_image_prefix }}:clang-22-libcxx
     timeout-minutes: 15
     steps:
@@ -81,22 +81,22 @@ jobs:
       matrix:
         include:
           - preset: gcc-15-debug
-            os: ubuntu-24.04
+            os: ubuntu-26.04
             container: ${{ inputs.docker_image_prefix }}:gcc-15
           - preset: gcc-15-release
-            os: ubuntu-24.04
+            os: ubuntu-26.04
             container: ${{ inputs.docker_image_prefix }}:gcc-15
-          - preset: clang22-libcxx-debug
-            os: ubuntu-24.04
+          - preset: clang-22-libcxx-debug
+            os: ubuntu-26.04
             container: ${{ inputs.docker_image_prefix }}:clang-22-libcxx
-          - preset: clang22-libcxx-release
-            os: ubuntu-24.04
+          - preset: clang-22-libcxx-release
+            os: ubuntu-26.04
             container: ${{ inputs.docker_image_prefix }}:clang-22-libcxx
-          - preset: clang22-libstdcxx-debug
-            os: ubuntu-24.04
+          - preset: clang-22-libstdcxx-debug
+            os: ubuntu-26.04
             container: ${{ inputs.docker_image_prefix }}:clang-22-libstdcxx
-          - preset: clang22-libstdcxx-release
-            os: ubuntu-24.04
+          - preset: clang-22-libstdcxx-release
+            os: ubuntu-26.04
             container: ${{ inputs.docker_image_prefix }}:clang-22-libstdcxx
           - preset: msvc-debug
             os: windows-latest
