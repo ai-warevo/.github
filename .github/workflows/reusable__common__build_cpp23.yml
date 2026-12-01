@@ -48,6 +48,10 @@ on:
         required: false
         default: 'msvc-release'
         description: 'Comma-separated list of presets that get code signing (e.g. "msvc-release" or "msvc-release,other")'
+      docker_image_prefix:
+        type: string
+        required: false
+        default: 'ghcr.io/ai-warevo/ci-cpp23'
 
     secrets:
       code_sign_certificate_base64:
@@ -61,7 +65,7 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-24.04
-    container: ghcr.io/ai-warevo/ci-cpp23:clang-22-libcxx
+    container: ${{ inputs.docker_image_prefix }}:clang-22-libcxx
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -78,22 +82,22 @@ jobs:
         include:
           - preset: gcc-15-debug
             os: ubuntu-24.04
-            container: ghcr.io/ai-warevo/ci-cpp23:gcc-15
+            container: ${{ inputs.docker_image_prefix }}:gcc-15
           - preset: gcc-15-release
             os: ubuntu-24.04
-            container: ghcr.io/ai-warevo/ci-cpp23:gcc-15
+            container: ${{ inputs.docker_image_prefix }}:gcc-15
           - preset: clang22-libcxx-debug
             os: ubuntu-24.04
-            container: ghcr.io/ai-warevo/ci-cpp23:clang-22-libcxx
+            container: ${{ inputs.docker_image_prefix }}:clang-22-libcxx
           - preset: clang22-libcxx-release
             os: ubuntu-24.04
-            container: ghcr.io/ai-warevo/ci-cpp23:clang-22-libcxx
+            container: ${{ inputs.docker_image_prefix }}:clang-22-libcxx
           - preset: clang22-libstdcxx-debug
             os: ubuntu-24.04
-            container: ghcr.io/ai-warevo/ci-cpp23:clang-22-libstdcxx
+            container: ${{ inputs.docker_image_prefix }}:clang-22-libstdcxx
           - preset: clang22-libstdcxx-release
             os: ubuntu-24.04
-            container: ghcr.io/ai-warevo/ci-cpp23:clang-22-libstdcxx
+            container: ${{ inputs.docker_image_prefix }}:clang-22-libstdcxx
           - preset: msvc-debug
             os: windows-latest
             container: ''
