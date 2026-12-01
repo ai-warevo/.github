@@ -55,12 +55,16 @@ on:
         required: false
         default: 'htmlcov'
         description: 'Coverage HTML path after artifact download'
+      docker_image_prefix:
+        type: string
+        required: false
+        default: 'ghcr.io/ai-warevo/ci-cpp23'
 
 jobs:
   build_and_cover:
     name: Build & Coverage
     runs-on: ubuntu-24.04
-    container: ghcr.io/ai-warevo/ci-cpp23:gcc-15
+    container: ${{ inputs.docker_image_prefix }}3:gcc-15
     env:
       PRESET: gcc-15-coverage
 
