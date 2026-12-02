@@ -52,6 +52,11 @@ on:
         type: string
         required: false
         default: 'ghcr.io/ai-warevo/ci-cpp23'
+      enable_windows:
+        type: boolean
+        required: false
+        default: true
+        description: 'Run Windows MSVC builds'
 
     secrets:
       code_sign_certificate_base64:
@@ -75,6 +80,7 @@ jobs:
 
   build:
     name: Build (${{ matrix.preset }})
+    if: inputs.enable_windows || !startsWith(matrix.preset, 'msvc')
     timeout-minutes: 90
     strategy:
       fail-fast: false
