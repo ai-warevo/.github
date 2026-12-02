@@ -16,7 +16,7 @@
 #   - id: tsan
 #     uses: ai-warevo/<repo>/.github/actions/setup-tsan@main
 #     with:
-#       toolchain: clang22-libcxx  # or gcc15
+#       toolchain: clang-22-libcxx  # or gcc-15
 #       container_mode: false       # explicitly native
 #
 #   - id: tc
@@ -35,7 +35,7 @@ description: 'Configure TSan for native runner (ASLR, stdlib override)'
 
 inputs:
   toolchain:
-    description: 'clang22-libcxx | clang22-libstdcxx | gcc15 | msvc'
+    description: 'clang-22-libcxx | clang-22-libstdcxx | gcc-15 | msvc'
     required: true
   container_mode:
     description: 'Running in container (true) or on native runner (false). Skips ASLR config if true.'
@@ -91,7 +91,7 @@ runs:
         OVERRIDE=""
         # Clang/TSan requires -stdlib=libstdc++ because libc++ internals are not instrumented.
         # GCC already uses libstdc++ by default and rejects -stdlib=libstdc++ flag.
-        if [ "$TOOLCHAIN" = "clang22-libcxx" ]; then
+        if [ "$TOOLCHAIN" = "clang-22-libcxx" ]; then
           OVERRIDE="-DCMAKE_CXX_FLAGS=-stdlib=libstdc++"
         fi
         echo "stdlib_override=$OVERRIDE" >> "$GITHUB_OUTPUT"

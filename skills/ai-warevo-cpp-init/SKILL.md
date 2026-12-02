@@ -372,14 +372,14 @@ target_link_libraries(mylib PUBLIC nlohmann_json spdlog::spdlog)
 
 ### Issue: Build preset not available on current platform
 
-**Symptom**: `cmake: unknown preset 'clang22-libcxx'` on Windows.
+**Symptom**: `cmake: unknown preset 'clang-22-libcxx'` on Windows.
 
 **Root Cause**: CMakePresets.json includes platform-specific presets without conditions.
 
 **Solution**: Use platform-agnostic preset or specify explicitly:
 ```bash
 cmake --preset default          # Works everywhere
-cmake --preset clang22-libcxx   # Linux/macOS only
+cmake --preset clang-22-libcxx   # Linux/macOS only
 cmake --preset msvc             # Windows only
 ```
 

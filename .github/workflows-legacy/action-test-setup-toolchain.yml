@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 jobs:
-  clang22-libcxx:
-    name: clang22-libcxx
+  clang-22-libcxx:
+    name: clang-22-libcxx
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/ai-warevo/ci-cpp23
@@ -21,11 +21,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
-      - name: setup-toolchain — clang22-libcxx
+      - name: setup-toolchain — clang-22-libcxx
         id: tc
         uses: ai-warevo/.github/.github/actions/setup-toolchain@main
         with:
-          toolchain: clang22-libcxx
+          toolchain: clang-22-libcxx
           container_mode: true
 
       - name: validate
@@ -35,10 +35,10 @@ jobs:
             { echo "::error::compiler mismatch"; exit 1; }
           echo "${{ steps.tc.outputs.stdlib }}" = "libc++" || \
             { echo "::error::stdlib mismatch"; exit 1; }
-          echo "✓ setup-toolchain — clang22-libcxx"
+          echo "✓ setup-toolchain — clang-22-libcxx"
 
-  clang22-libcxx-asan:
-    name: clang22-libcxx (ASan)
+  clang-22-libcxx-asan:
+    name: clang-22-libcxx (ASan)
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/ai-warevo/ci-cpp23
@@ -47,11 +47,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
-      - name: setup-toolchain — clang22-libcxx + address sanitizer
+      - name: setup-toolchain — clang-22-libcxx + address sanitizer
         id: tc
         uses: ai-warevo/.github/.github/actions/setup-toolchain@main
         with:
-          toolchain: clang22-libcxx
+          toolchain: clang-22-libcxx
           container_mode: true
           sanitizer: address
 
@@ -60,10 +60,10 @@ jobs:
           set -euo pipefail
           echo "${{ steps.tc.outputs.cmake_args }}" | grep -q "fsanitize=address" || \
             { echo "::error::ASan flag missing"; exit 1; }
-          echo "✓ setup-toolchain — clang22-libcxx + ASan"
+          echo "✓ setup-toolchain — clang-22-libcxx + ASan"
 
-  gcc15:
-    name: gcc15
+  gcc-15:
+    name: gcc-15
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/ai-warevo/ci-cpp23
@@ -72,11 +72,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
-      - name: setup-toolchain — gcc15
+      - name: setup-toolchain — gcc-15
         id: tc
         uses: ai-warevo/.github/.github/actions/setup-toolchain@main
         with:
-          toolchain: gcc15
+          toolchain: gcc-15
           container_mode: true
 
       - name: validate
@@ -86,4 +86,4 @@ jobs:
             { echo "::error::compiler mismatch"; exit 1; }
           echo "${{ steps.tc.outputs.stdlib }}" = "libstdc++" || \
             { echo "::error::stdlib mismatch"; exit 1; }
-          echo "✓ setup-toolchain — gcc15"
+          echo "✓ setup-toolchain — gcc-15"

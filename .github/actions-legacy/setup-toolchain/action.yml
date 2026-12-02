@@ -12,16 +12,16 @@
 # via apt-get / MSVC Dev Cmd.
 #
 # Toolchains:
-#   clang22-libcxx     clang-18 + libc++   (primary configuration; needs -fexperimental-library)
-#   clang22-libstdcxx  clang-18 + libstdc++ (default for TSan; configure via setup-tsan action)
-#   gcc15              g++-15 + libstdc++
+#   clang-22-libcxx     clang-18 + libc++   (primary configuration; needs -fexperimental-library)
+#   clang-22-libstdcxx  clang-18 + libstdc++ (default for TSan; configure via setup-tsan action)
+#   gcc-15              g++-15 + libstdc++
 #   msvc               MSVC (Visual Studio 17+ on windows-latest)
 #
 # Usage (container):
 #   - id: tc
 #     uses: ai-warevo/<repo>/.github/actions/setup-toolchain@6cae36f7fe728c23b1a6170d09d6dace55edea77
 #     with:
-#       toolchain: clang22-libcxx
+#       toolchain: clang-22-libcxx
 #       container_mode: true
 #       sanitizer: address   # optional: address, thread, memory, undefined
 #   - uses: ai-warevo/<repo>/.github/actions/cmake-build@6cae36f7fe728c23b1a6170d09d6dace55edea77
@@ -32,7 +32,7 @@
 #   - id: tc
 #     uses: ai-warevo/<repo>/.github/actions/setup-toolchain@6cae36f7fe728c23b1a6170d09d6dace55edea77
 #     with:
-#       toolchain: clang22-libcxx
+#       toolchain: clang-22-libcxx
 #       container_mode: false   # or omit
 #       sanitizer_runtime: true  # install libclang-rt-18-dev
 #       tools: true              # also install clang-format-18 / clang-tidy-18
@@ -42,7 +42,7 @@ description: 'Compute CMake arguments for clang-18 (libc++/libstdc++), g++-15, o
 
 inputs:
   toolchain:
-    description: 'clang22-libcxx | clang22-libstdcxx | gcc15 | msvc'
+    description: 'clang-22-libcxx | clang-22-libstdcxx | gcc-15 | msvc'
     required: true
   container_mode:
     description: 'Skip installation, only compute CMake args (true = container mode). Auto-detected if sudo is unavailable.'
@@ -106,11 +106,11 @@ runs:
 
         PKGS=(ninja-build)
         case "$TOOLCHAIN" in
-          clang22-libcxx)
+          clang-22-libcxx)
             PKGS+=(clang-18 libc++-18-dev libc++abi-18-dev) ;;
-          clang22-libstdcxx)
+          clang-22-libstdcxx)
             PKGS+=(clang-18) ;;
-          gcc15)
+          gcc-15)
             sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
             PKGS+=(g++-15) ;;
           *)
@@ -161,17 +161,17 @@ runs:
       run: |
         set -euo pipefail
         case "$TOOLCHAIN" in
-          clang22-libcxx)
+          clang-22-libcxx)
             CXX="clang++-22"
             STL_FLAGS="-stdlib=libc++ -fexperimental-library"
             LINKER_FLAGS="-stdlib=libc++"
             ;;
-          clang22-libstdcxx)
+          clang-22-libstdcxx)
             CXX="clang++-22"
             STL_FLAGS="-stdlib=libstdc++"
             LINKER_FLAGS="-stdlib=libstdc++"
             ;;
-          gcc15)
+          gcc-15)
             CXX="g++-15"
             STL_FLAGS=""
             LINKER_FLAGS=""

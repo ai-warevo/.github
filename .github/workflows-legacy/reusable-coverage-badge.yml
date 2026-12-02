@@ -7,7 +7,7 @@
 #   source_dir          — source directory (default: .)
 #   build_dir           — build directory (default: build)
 #   container_image     — CI container image (default: ghcr.io/ai-warevo/ci-cpp23)
-#   toolchain           — toolchain to use (default: gcc15)
+#   toolchain           — toolchain to use (default: gcc-15)
 #   cmake_extra_args    — CMake arguments (REQUIRED: must include -D*_BUILD_TESTS=ON -D*_ENABLE_COVERAGE=ON)
 #   gcovr_source_filter — gcovr --filter patterns (default: include/ src/)
 #   gcovr_exclude       — gcovr --exclude pattern (default: _deps/*)
@@ -37,9 +37,9 @@ on:
         type: string
         default: 'ghcr.io/ai-warevo/ci-cpp23'
       toolchain:
-        description: 'Toolchain to use (gcc15, clang19, etc.)'
+        description: 'Toolchain to use (gcc-15, clang19, etc.)'
         type: string
-        default: 'gcc15'
+        default: 'gcc-15'
       cmake_extra_args:
         description: 'CMake arguments (must include -D*_BUILD_TESTS=ON -D*_ENABLE_COVERAGE=ON)'
         type: string
