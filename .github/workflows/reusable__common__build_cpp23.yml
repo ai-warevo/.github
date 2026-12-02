@@ -80,7 +80,6 @@ jobs:
 
   build:
     name: Build (${{ matrix.preset }})
-    if: inputs.enable_windows || !startsWith(matrix.preset, 'msvc')
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -110,6 +109,9 @@ jobs:
           - preset: msvc-release
             os: windows-latest
             container: ''
+        exclude:
+          - preset: ${{ !inputs.enable_windows && 'msvc-debug' || '' }}
+          - preset: ${{ !inputs.enable_windows && 'msvc-release' || '' }}
 
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.container }}
