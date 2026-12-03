@@ -78,52 +78,67 @@ jobs:
         shell: bash
         run: ${{ inputs.lint_cmd }}
 
-  build:
+  build-linux:
     name: Build (${{ matrix.preset }})
+    runs-on: ubuntu-26.04
+    container: ${{ inputs.docker_image_prefix }}:${{ matrix.image_tag }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - preset: gcc-15-debug
+            image_tag: gcc-15
+          - preset: gcc-15-release
+            image_tag: gcc-15
+          - preset: clang-22-libcxx-debug
+            image_tag: clang-22-libcxx
+          - preset: clang-22-libcxx-release
+            image_tag: clang-22-libcxx
+          - preset: clang-22-libstdcxx-debug
+            image_tag: clang-22-libstdcxx
+          - preset: clang-22-libstdcxx-release
+            image_tag: clang-22-libstdcxx
+    env:
+      PRESET: ${{ matrix.preset }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Prepare
+        if: inputs.version_file_path != ''
+        shell: bash
+        run: echo "${{ inputs.new_version_number }}" > "${{ inputs.version_file_path }}"
+
+      - name: build
+        timeout-minutes: 60
+        shell: bash
+        run: ${{ inputs.build_cmd }}
+
+      - name: test
+        timeout-minutes: 15
+        shell: bash
+        run: ${{ inputs.test_cmd }}
+
+      - uses: actions/upload-artifact@v4
+        if: inputs.upload_artifacts
+        with:
+          name: common__build_${{ matrix.preset }}
+          path: ${{ inputs.artifacts_base_path }}/${{ matrix.preset }}/
+
+  build-windows:
+    name: Build (${{ matrix.preset }})
+    if: inputs.enable_windows
+    runs-on: windows-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         preset:
-          - gcc-15-debug
-          - gcc-15-release
-          - clang-22-libcxx-debug
-          - clang-22-libcxx-release
-          - clang-22-libstdcxx-debug
-          - clang-22-libstdcxx-release
           - msvc-debug
           - msvc-release
-        include:
-          - preset: gcc-15-debug
-            os: ubuntu-26.04
-            container: ${{ inputs.docker_image_prefix }}:gcc-15
-          - preset: gcc-15-release
-            os: ubuntu-26.04
-            container: ${{ inputs.docker_image_prefix }}:gcc-15
-          - preset: clang-22-libcxx-debug
-            os: ubuntu-26.04
-            container: ${{ inputs.docker_image_prefix }}:clang-22-libcxx
-          - preset: clang-22-libcxx-release
-            os: ubuntu-26.04
-            container: ${{ inputs.docker_image_prefix }}:clang-22-libcxx
-          - preset: clang-22-libstdcxx-debug
-            os: ubuntu-26.04
-            container: ${{ inputs.docker_image_prefix }}:clang-22-libstdcxx
-          - preset: clang-22-libstdcxx-release
-            os: ubuntu-26.04
-            container: ${{ inputs.docker_image_prefix }}:clang-22-libstdcxx
-          - preset: msvc-debug
-            os: windows-latest
-            container: ''
-          - preset: msvc-release
-            os: windows-latest
-            container: ''
-        exclude:
-          - preset: ${{ !inputs.enable_windows && 'msvc-debug' || '' }}
-          - preset: ${{ !inputs.enable_windows && 'msvc-release' || '' }}
-
-    runs-on: ${{ matrix.os }}
-    container: ${{ matrix.container }}
     env:
       PRESET: ${{ matrix.preset }}
 
@@ -138,16 +153,16 @@ jobs:
         run: echo "${{ inputs.new_version_number }}" > "${{ inputs.version_file_path }}"
 
       - name: Setup MSVC
-        if: startsWith(matrix.preset, 'msvc')
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Install Conan (Windows)
-        if: startsWith(matrix.preset, 'msvc')
+      - name: Install Conan
         shell: bash
         run: pip install conan
 
       - name: Import code signing certificate
-        if: inputs.enable_code_signing && contains(inputs.code_sign_presets, matrix.preset)
+        if: >-
+          inputs.enable_code_signing &&
+          contains(format(',{0},', inputs.code_sign_presets), format(',{0},', matrix.preset))
         uses: ai-warevo/.github/.github/actions/common__setup_code_sign_io@main
         with:
           certificate_base64: ${{ secrets.code_sign_certificate_base64 }}
