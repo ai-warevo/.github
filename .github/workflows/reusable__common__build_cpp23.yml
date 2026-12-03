@@ -57,6 +57,11 @@ on:
         required: false
         default: true
         description: 'Run Windows MSVC builds'
+      setup_cmd:
+        type: string
+        required: false
+        default: ''
+        description: 'Optional custom setup command to run before build'
 
     secrets:
       code_sign_certificate_base64:
@@ -132,7 +137,7 @@ jobs:
     name: Build (${{ matrix.preset }})
     if: inputs.enable_windows
     runs-on: windows-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -141,6 +146,7 @@ jobs:
           - msvc-release
     env:
       PRESET: ${{ matrix.preset }}
+      CONAN_HOME: D:\conan_cache
 
     steps:
       - uses: actions/checkout@v4
@@ -155,9 +161,32 @@ jobs:
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
 
+      - name: Setup Python & Cache pip
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
       - name: Install Conan
         shell: bash
         run: pip install conan
+
+      # Restore Conan package cache (TDLib, OpenSSL, zlib, gperf)
+      - name: Cache Conan packages
+        id: cache-conan
+        uses: actions/cache@v4
+        with:
+          path: D:\conan_cache
+          key: win-${{ matrix.preset }}-conan-${{ hashFiles('conan/**', '**/conanfile.*') }}
+          restore-keys: |
+            win-${{ matrix.preset }}-conan-
+
+      # Build local external recipes only on cache miss
+      - name: Build external Conan recipes (ext-deps)
+        if: steps.cache-conan.outputs.cache-hit != 'true' && inputs.setup_cmd != ''
+        timeout-minutes: 85
+        shell: bash
+        run: ${{ inputs.setup_cmd }}
 
       - name: Import code signing certificate
         if: >-
@@ -177,6 +206,12 @@ jobs:
         timeout-minutes: 15
         shell: bash
         run: ${{ inputs.test_cmd }}
+
+      # Strip source and temporary build artifacts to keep cache under 10 GB limit
+      - name: Clean Conan build/source cache
+        if: always()
+        shell: bash
+        run: conan cache clean "*" --source --build --temp || true
 
       - uses: actions/upload-artifact@v4
         if: inputs.upload_artifacts

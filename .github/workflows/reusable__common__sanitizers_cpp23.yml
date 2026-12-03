@@ -38,28 +38,68 @@ jobs:
         preset: [gcc-15-asan, gcc-15-tsan]
 
     runs-on: ubuntu-26.04
+    timeout-minutes: 90
     env:
       PRESET: ${{ matrix.preset }}
+      CONAN_HOME: /home/runner/.conan2
+      CCACHE_DIR: /home/runner/.ccache
+      CCACHE_MAXSIZE: 1G
 
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      - name: Setup Python & Cache pip
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      # Cache CMake 4.5.0 to skip GitHub release download
+      - name: Cache CMake 4.5.0
+        id: cache-cmake
+        uses: actions/cache@v4
+        with:
+          path: /opt/cmake-4.5.0-linux-x86_64
+          key: linux-cmake-4.5.0
+
       - name: Install tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-15 g++-15 ninja-build ${{ inputs.apt_packages }}
-          # CMake 4.5+ for import std; support
-          curl -sL https://github.com/Kitware/CMake/releases/download/v4.5.0/cmake-4.5.0-linux-x86_64.tar.gz | \
-            sudo tar -xz -C /opt
+          sudo apt-get install -y gcc-15 g++-15 ninja-build ccache ${{ inputs.apt_packages }}
+          if [ "${{ steps.cache-cmake.outputs.cache-hit }}" != "true" ]; then
+            curl -sL https://github.com/Kitware/CMake/releases/download/v4.5.0/cmake-4.5.0-linux-x86_64.tar.gz | \
+              sudo tar -xz -C /opt
+          fi
           sudo ln -sf /opt/cmake-4.5.0-linux-x86_64/bin/cmake /usr/local/bin/cmake
           sudo ln -sf /opt/cmake-4.5.0-linux-x86_64/bin/ctest /usr/local/bin/ctest
-          # Conan
           pip install conan
 
+      # Restore Conan package cache per sanitizer preset
+      - name: Cache Conan packages
+        id: cache-conan
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.conan2
+          key: linux-${{ matrix.preset }}-conan-${{ hashFiles('**/conan/**', '**/conanfile.*') }}
+          restore-keys: |
+            linux-${{ matrix.preset }}-conan-
+
+      # Cache ccache for fast recompilation of project and wrapper libraries
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.ccache
+          key: linux-${{ matrix.preset }}-ccache-${{ github.sha }}
+          restore-keys: |
+            linux-${{ matrix.preset }}-ccache-
+
+      # Run custom setup (e.g. make ext-deps) only when Conan cache misses
       - name: Custom setup
-        if: inputs.setup_cmd != ''
+        if: inputs.setup_cmd != '' && steps.cache-conan.outputs.cache-hit != 'true'
+        working-directory: ${{ inputs.working_directory }}
+        timeout-minutes: 60
         run: ${{ inputs.setup_cmd }}
 
       - name: Fix ASLR for TSan/ASan on Ubuntu 26.04
@@ -77,3 +117,8 @@ jobs:
           else
             ${{ inputs.test_cmd }}
           fi
+
+      # Strip source and temporary build artifacts to keep cache compact
+      - name: Clean Conan build/source cache
+        if: always()
+        run: conan cache clean "*" --source --build --temp || true
