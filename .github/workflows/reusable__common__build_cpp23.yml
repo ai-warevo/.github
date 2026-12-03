@@ -84,6 +84,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        preset:
+          - gcc-15-debug
+          - gcc-15-release
+          - clang-22-libcxx-debug
+          - clang-22-libcxx-release
+          - clang-22-libstdcxx-debug
+          - clang-22-libstdcxx-release
+          - msvc-debug
+          - msvc-release
         include:
           - preset: gcc-15-debug
             os: ubuntu-26.04
