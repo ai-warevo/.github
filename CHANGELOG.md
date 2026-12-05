@@ -1,3 +1,5 @@
+<!-- AUTO-GENERATED — DO NOT EDIT MANUALLY. Updated by the GitHub Actions release pipeline. -->
+
 # Changelog
 
 All notable changes to this project are documented in this file.

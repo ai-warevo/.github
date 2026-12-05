@@ -80,14 +80,25 @@ runs:
         echo "$CHANGELOG_TEXT" >> $GITHUB_OUTPUT
         echo "EOF" >> $GITHUB_OUTPUT
 
-    # Collect commits
+    # Collect commit metadata for linked release notes.
     - id: collect_commits
       shell: bash
       run: |
-        COMMITS=$(git log $(git describe --tags --abbrev=0 2>/dev/null || echo "")..HEAD --no-merges --pretty=format:%s 2>/dev/null || git log --no-merges --pretty=format:%s)
-        echo "commits<<EOF" >> $GITHUB_OUTPUT
-        echo "$COMMITS" >> $GITHUB_OUTPUT
-        echo "EOF" >> $GITHUB_OUTPUT
+        if LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null); then
+          COMMITS=$(git log "${LATEST_TAG}..HEAD" --no-merges --pretty=format:'%H%x09%s')
+        else
+          COMMITS=$(git log HEAD --no-merges --pretty=format:'%H%x09%s')
+        fi
+        echo "commits<<EOF" >> "$GITHUB_OUTPUT"
+        echo "$COMMITS" >> "$GITHUB_OUTPUT"
+        echo "EOF" >> "$GITHUB_OUTPUT"
+
+    - id: commit_url
+      shell: bash
+      env:
+        SERVER_URL: ${{ github.server_url }}
+        REPOSITORY: ${{ github.repository }}
+      run: echo "base=${SERVER_URL}/${REPOSITORY}/commit" >> "$GITHUB_OUTPUT"
 
     # Select raw_tags from the appropriate version source
     - id: select_raw_tags
@@ -114,4 +125,5 @@ runs:
         raw_tags: ${{ steps.select_raw_tags.outputs.raw_tags }}
         changelog_text: ${{ steps.collect_changelog.outputs.changelog_text }}
         commits: ${{ steps.collect_commits.outputs.commits }}
+        commit_url_base: ${{ steps.commit_url.outputs.base }}
 

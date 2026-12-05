@@ -8,8 +8,12 @@ inputs:
     description: 'Content of CHANGELOG.md file (or empty string)'
     required: true
   commits:
-    description: 'Git commit messages (one per line, from git log --pretty=format:%s)'
+    description: 'Git commit records (SHA<TAB>subject), or legacy subjects (one per line)'
     required: true
+    default: ''
+  commit_url_base:
+    description: 'Base URL for commit links, for example https://github.com/org/repo/commit'
+    required: false
     default: ''
 outputs:
   json_output:
@@ -25,3 +29,4 @@ runs:
         INPUT_RAW_TAGS: ${{ inputs.raw_tags }}
         INPUT_CHANGELOG_TEXT: ${{ inputs.changelog_text }}
         INPUT_COMMITS: ${{ inputs.commits }}
+        INPUT_COMMIT_URL_BASE: ${{ inputs.commit_url_base }}

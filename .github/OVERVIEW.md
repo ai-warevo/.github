@@ -47,7 +47,7 @@ The active action catalog consists of:
 | `common__parse_coverage_pure` | Parse coverage XML and return percentage/color metrics |
 | `common__render_svg_badge_pure` | Render an SVG badge from supplied labels and colors |
 | `release__checksums_io` / `release__checksums_pure` | Generate and verify SHA-256 checksum files |
-| `release__resolve_next_release_io` / `release__resolve_next_release_pure` | Resolve the next version and release notes |
+| `release__resolve_next_release_io` / `release__resolve_next_release_pure` | Resolve the next version and release notes; generated entries link a short commit hash to the full commit URL in the calling repository |
 | `release__write_release_files_io` / `release__write_release_files_pure` | Update `VERSION` and `CHANGELOG.md` for a release |
 
 Composite actions are referenced by consumers as `ai-warevo/.github/.github/actions/<action>@<ref>`. The `__lox` implementation uses Python standard library for pure computation and composite wrappers for GitHub I/O.

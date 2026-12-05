@@ -357,12 +357,52 @@ jobs:
           echo "Test 21: Got version=$version, expected=2.0.1"
           [[ "$version" == "2.0.1" ]] || exit 1
 
+      # Linked commit entries: full SHA in URL, short SHA in label.
+      - id: test_22_linked_commits
+        uses: ai-warevo/.github/.github/actions/release__resolve_next_release_pure@main
+        with:
+          raw_tags: 'v1.0.0'
+          changelog_text: ''
+          commit_url_base: 'https://github.com/example/project/commit'
+          commits: |
+            0123456789abcdef0123456789abcdef01234567	fix(core): remove bug (rare case)
+            abcdef0123456789abcdef0123456789abcdef01	feat: add feature
+
+      - name: Verify test_22_linked_commits
+        env:
+          JSON: ${{ steps.test_22_linked_commits.outputs.json_output }}
+        run: |
+          [[ "$(jq -r '.version' <<< "$JSON")" == '1.1.0' ]] || exit 1
+          notes=$(jq -r '.release_notes' <<< "$JSON")
+          [[ "$notes" == *'- [0123456](https://github.com/example/project/commit/0123456789abcdef0123456789abcdef01234567) remove bug (rare case)'* ]] || exit 1
+          [[ "$notes" == *'- [abcdef0](https://github.com/example/project/commit/abcdef0123456789abcdef0123456789abcdef01) add feature'* ]] || exit 1
+
+      # Invalid metadata cannot create a broken link; legacy subjects remain readable.
+      - id: test_23_invalid_commit_metadata
+        uses: ai-warevo/.github/.github/actions/release__resolve_next_release_pure@main
+        with:
+          raw_tags: 'v1.0.0'
+          changelog_text: ''
+          commit_url_base: 'https://github.com/example/project/commit'
+          commits: |
+            invalidsha	fix: repair parser
+            fix: preserve legacy entry
+
+      - name: Verify test_23_invalid_commit_metadata
+        env:
+          JSON: ${{ steps.test_23_invalid_commit_metadata.outputs.json_output }}
+        run: |
+          notes=$(jq -r '.release_notes' <<< "$JSON")
+          [[ "$notes" == *'- repair parser'* ]] || exit 1
+          [[ "$notes" == *'- preserve legacy entry'* ]] || exit 1
+          [[ "$notes" != *']('* ]] || exit 1
+
       # Summary
       - name: Test Summary
         if: always()
         run: |
           echo "====== PURE RESOLVE NEXT RELEASE TEST SUMMARY ======"
-          echo "✓ All 21 test cases executed"
+          echo "✓ Linked commit notes and malformed metadata verified"
           echo "✓ Version bumping logic verified"
           echo "✓ Release notes sections verified"
           echo "✓ Multiline commits (BREAKING CHANGE in body) verified"
