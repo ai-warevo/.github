@@ -1,41 +1,50 @@
 # llama.cpp server for DeepSeek Harness (DSH) — RTX 4080 16GB / Ryzen 7 9800X3D / 64GB RAM
-# Model: Qwen3.6-35B-A3B (MoE, ~3B active params), unsloth UD-Q4_K_XL (~20.8 GB).
+# Models:
+#   - Qwen3.6-35B-A3B (MoE, ~3B active params), unsloth UD-Q4_K_XL (~20.8 GB) -> profile: qwen36
+#   - Qwen4-35B-A3B (MoE, 35B + 20B Engram + 2B MTP, ~3B active), unsloth UD-Q4_K_XL (36.2 GB) -> profile: qwen4
 # Does not fit 16GB VRAM fully -> hybrid: attention/dense + KV on GPU, overflow MoE experts on CPU RAM.
 #
 #   download : see README.llama-cpp.md
-#   start    : docker compose --profile llamacpp up -d
-#   logs     : docker compose --profile llamacpp logs -f llama-server
+#   start    : docker compose --profile qwen4 up -d   (or --profile qwen36)
+#   switch   : docker compose --profile qwen36 --profile qwen4 down && docker compose --profile qwen4 up -d
+#   logs     : docker compose --profile qwen4 logs -f llama-qwen4
+
+x-llama-base: &llama-base
+  image: ghcr.io/ggml-org/llama.cpp:server-cuda   # entrypoint is already llama-server
+  container_name: llama-cpp-provider
+  restart: unless-stopped
+  ports:
+    - "${LLAMACPP_PORT:-8081}:8080"   # host port configurable via LLAMACPP_PORT (default 8081)
+                                      # DSH reaches it via http://host.docker.internal:8080/v1
+  volumes:
+    - ./models:/models:ro
+  ipc: host
+  deploy:
+    resources:
+      limits:
+        memory: 52G
+        cpus: '8.0'
+      reservations:
+        memory: 38G
+        devices:
+          - driver: nvidia
+            count: 1
+            capabilities: [gpu]
+  healthcheck:
+    test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]  # container port is always 8080
+    interval: 15s
+    timeout: 5s
+    start_period: 180s
+    retries: 10
 
 services:
-  llama-server:
+  # ============================================================================
+  # Profile 1: Qwen3.6-35B-A3B
+  # ============================================================================
+  llama-qwen36:
+    <<: *llama-base
     profiles:
-      - llamacpp
-    image: ghcr.io/ggml-org/llama.cpp:server-cuda   # entrypoint is already llama-server
-    container_name: llama-cpp-provider
-    restart: unless-stopped
-    ports:
-      - "${LLAMACPP_PORT:-8081}:8080"   # host port configurable via LLAMACPP_PORT (default 8081)
-                                        # DSH reaches it via http://host.docker.internal:8080/v1
-    volumes:
-      - ./models:/models:ro
-    ipc: host
-    deploy:
-      resources:
-        limits:
-          memory: 32G
-          cpus: '8.0'
-        reservations:
-          memory: 16G
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [gpu]
-    healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]  # container port is always 8080
-      interval: 15s
-      timeout: 5s
-      start_period: 180s
-      retries: 10
+      - qwen36
     command:
       - --host
       - 0.0.0.0
@@ -87,6 +96,73 @@ services:
       # --- sampling defaults (Qwen3.6 recommendation for precise coding) ---
       - --temp
       - "0.6"
+      - --top-p
+      - "0.95"
+      - --top-k
+      - "20"
+      - --min-p
+      - "0.0"
+      - --presence-penalty
+      - "0.0"
+
+  # ============================================================================
+  # Profile 2: Qwen4-35B-A3B
+  # ============================================================================
+  llama-qwen4:
+    <<: *llama-base
+    profiles:
+      - qwen4
+    command:
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --api-key
+      - ${LLAMACPP_API_KEY:?}           # required — no default for security; set in .env or environment
+      - --model
+      - /models/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+      - --alias
+      - qwen4-35b-a3b                     # model id used by DSH
+      # --- tool calling / chat template ---
+      - --jinja                           # model's native template => proper tool_calls
+      # --- context / slots ---
+      - --ctx-size
+      - "65536"
+      - --parallel
+      - "1"
+      - --cache-reuse
+      - "256"                             # reuse matching prompt chunks between agent turns
+      - --cache-ram
+      - "8192"                            # MiB of host RAM for prompt-cache checkpoints
+      # --- GPU / CPU split ---
+      - -fa
+      - "on"
+      - --cache-type-k
+      - q8_0
+      - --cache-type-v
+      - q8_0                              # hybrid-attention model: KV is small, q8_0 is ~lossless
+      - --fit
+      - "on"                              # auto-picks GPU layers / MoE experts-on-CPU to fill VRAM
+      - --fit-target
+      - "1536"                            # MiB VRAM headroom (Windows desktop uses some)
+      # Manual alternative (replace the two --fit lines with these if you want fixed placement):
+      #   - --fit
+      #   - "off"
+      #   - --n-gpu-layers
+      #   - "99"
+      #   - --n-cpu-moe
+      #   - "32"          # lower => more experts on GPU (faster); raise if CUDA OOM
+      - --load-mode
+      - none                              # read weights into RAM instead of mmap
+      - --threads
+      - "8"                               # 9800X3D physical cores
+      - --batch-size
+      - "2048"
+      - --ubatch-size
+      - "1024"
+      # --- sampling defaults (official Qwen4 Thinking Mode recommendation) ---
+      - --temp
+      - "1.0"
       - --top-p
       - "0.95"
       - --top-k
