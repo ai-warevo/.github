@@ -16,6 +16,28 @@ Maintainer notes:
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-05
+
+### Added
+
+- [cf70979](https://github.com/ai-warevo/.github/commit/cf7097991f247839b24fed513d666fc8a81a65cf) Link generated release-note entries.
+
+### Fixed
+
+- [f5925e5](https://github.com/ai-warevo/.github/commit/f5925e55ffb649a13db9839d562046c974008b78) remove pip installing
+- [6993ae2](https://github.com/ai-warevo/.github/commit/6993ae20679197bed69e8b053dffe7f26012f8b6) remove pip installing
+- [75c733d](https://github.com/ai-warevo/.github/commit/75c733d73f0e053357ce2a319373bdd869b8cb45) fixes
+- [2055621](https://github.com/ai-warevo/.github/commit/2055621857f1f46e624dad77d730605e79dc5866) fixes
+- [a20fab8](https://github.com/ai-warevo/.github/commit/a20fab8e67a927df9cfadc03993a5492f1cd080e) fixes
+- [c9cafb6](https://github.com/ai-warevo/.github/commit/c9cafb6dbff4cc2e92ccfe0f5cb731856c88b469) fixes
+- [59d0b27](https://github.com/ai-warevo/.github/commit/59d0b2794906ccf74a06cf7ef739dcaa8c9e1843) fixes
+- [4f1de0a](https://github.com/ai-warevo/.github/commit/4f1de0a96b30618c54e73479aeedad9d1ae671a6) fixes
+- [427d9b2](https://github.com/ai-warevo/.github/commit/427d9b2c9d066b5b623685d75c607749fcb34399) fixes
+- [7b1097d](https://github.com/ai-warevo/.github/commit/7b1097d404f8b7105492f0eb653f11f9f97051f5) fixes
+- [9f5ffbb](https://github.com/ai-warevo/.github/commit/9f5ffbbb2f8c1058a3e5de16f14fad4b92b384bb) fixes
+- [918ae2c](https://github.com/ai-warevo/.github/commit/918ae2cd28f3145be7447cb48de594f7fae05755) fixes
+- [1c83589](https://github.com/ai-warevo/.github/commit/1c83589ad4638208a9dfe6353aa4139518952dba) fixes
+
 ## [2.0.7] - 2026-11-29
 
 ### Fixed
