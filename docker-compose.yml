@@ -2,12 +2,14 @@
 # Models:
 #   - Qwen3.6-35B-A3B (MoE, ~3B active params), unsloth UD-Q4_K_XL (~20.8 GB) -> profile: qwen36
 #   - Qwen4-35B-A3B (MoE, 35B + 20B Engram + 2B MTP, ~3B active), unsloth UD-Q4_K_XL (36.2 GB) -> profile: qwen4
-# Does not fit 16GB VRAM fully -> hybrid: attention/dense + KV on GPU, overflow MoE experts on CPU RAM.
+#   - Gemma-3-12B-IT (Dense + Vision mmproj), Q4_K_M (~7.1 GB + 0.8 GB) -> profile: gemma3 (fits 16GB VRAM)
+# MoE models do not fit 16GB VRAM fully -> hybrid: attention/dense + KV on GPU, overflow MoE experts on CPU RAM.
 #
 #   download : see README.llama-cpp.md
-#   start    : docker compose --profile qwen4 up -d   (or --profile qwen36)
-#   switch   : docker compose --profile qwen36 --profile qwen4 down && docker compose --profile qwen4 up -d
-#   logs     : docker compose --profile qwen4 logs -f llama-qwen4
+#   start    : docker compose --profile qwen4 up -d   (or --profile qwen36, --profile gemma3)
+#   switch   : docker compose --profile qwen36 --profile qwen4 --profile gemma3 down && docker compose --profile gemma3 up -d
+#   logs     : docker compose --profile gemma3 logs -f llama-gemma3
+
 
 x-llama-base: &llama-base
   image: ghcr.io/ggml-org/llama.cpp:server-cuda   # entrypoint is already llama-server
@@ -171,3 +173,63 @@ services:
       - "0.0"
       - --presence-penalty
       - "0.0"
+
+  # ============================================================================
+  # Profile 3: Gemma-3-12B-IT (Abliterated + Vision mmproj)
+  # ============================================================================
+  llama-gemma3:
+    <<: *llama-base
+    profiles:
+      - gemma3
+    volumes:
+      - C:/Users/axel/Documents/ai-warevo/smlq_sfw/data/llm:/models_gemma:ro
+    command:
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --api-key
+      - ${LLAMACPP_API_KEY:?}
+      - --model
+      - /models_gemma/gemma-3-12b-it-abliterated.q4_k_m.gguf
+      - --mmproj
+      - /models_gemma/mmproj-mlabonne_gemma-3-12b-it-abliterated-f16.gguf # <-- уточни точное имя файла
+      - --alias
+      - gemma-3-12b-it
+      # --- tool calling / chat template ---
+      - --jinja
+      # --- context / slots ---
+      - --ctx-size
+      - "32768"
+      - --parallel
+      - "1"
+      - --cache-reuse
+      - "256"
+      - --cache-ram
+      - "4096"
+      # --- GPU / CPU split (12B Q4_K_M целиком влезает в 16GB VRAM RTX 4080) ---
+      - -fa
+      - "on"
+      - --cache-type-k
+      - q8_0
+      - --cache-type-v
+      - q8_0
+      - --n-gpu-layers
+      - "99"
+      - --threads
+      - "8"
+      - --batch-size
+      - "2048"
+      - --ubatch-size
+      - "1024"
+      # --- sampling defaults (Gemma 3 recommendations) ---
+      - --temp
+      - "1.0"
+      - --top-p
+      - "0.95"
+      - --top-k
+      - "64"
+      - --min-p
+      - "0.0"
+      - --repeat-penalty
+      - "1.0"
