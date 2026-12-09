@@ -182,7 +182,9 @@ services:
     profiles:
       - gemma3
     volumes:
+      - ./models:/models:ro
       - C:/Users/axel/Documents/ai-warevo/smlq_sfw/data/llm:/models_gemma:ro
+      - C:/Users/axel/Documents/ai-warevo/smlq_sfw/docker/gemma-chat-template.jinja:/gemma-chat-template.jinja:ro
     command:
       - --host
       - 0.0.0.0
@@ -193,11 +195,13 @@ services:
       - --model
       - /models_gemma/gemma-3-12b-it-abliterated.q4_k_m.gguf
       - --mmproj
-      - /models_gemma/mmproj-mlabonne_gemma-3-12b-it-abliterated-f16.gguf # <-- уточни точное имя файла
+      - /models_gemma/mmproj-mlabonne_gemma-3-12b-it-abliterated-f16.gguf
       - --alias
       - gemma-3-12b-it
       # --- tool calling / chat template ---
       - --jinja
+      - --chat-template-file
+      - /gemma-chat-template.jinja
       # --- context / slots ---
       - --ctx-size
       - "32768"
