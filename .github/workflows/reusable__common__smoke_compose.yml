@@ -1,0 +1,95 @@
+name: reusable__common__smoke_compose
+
+on:
+  workflow_call:
+    inputs:
+      compose_file:
+        type: string
+        required: false
+        default: 'docker-compose.yml'
+      pre_cmd:
+        type: string
+        required: false
+        default: ''
+        description: 'Host prep before compose runs (mkdir/chmod bind mounts, secrets)'
+      compose_env:
+        type: string
+        required: false
+        default: ''
+        description: 'Multiline KEY=VALUE exported before compose calls (placeholders, ports)'
+      up_services:
+        type: string
+        required: false
+        default: ''
+        description: 'Space-separated services to start; empty = the whole file'
+      ready_urls:
+        type: string
+        required: false
+        default: ''
+        description: 'Multiline URLs polled with curl until 200'
+      verify_cmd:
+        type: string
+        required: false
+        default: ''
+        description: 'Multiline one-shot assertion run after all URLs are green'
+      ready_timeout_sec:
+        type: number
+        required: false
+        default: 180
+
+jobs:
+  smoke:
+    name: Compose smoke
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      # Values are data, not shell: they travel through an env var so `$`, quotes and
+      # backticks in them are never expanded by bash or by the expression itself.
+      - name: Export compose env
+        if: inputs.compose_env != ''
+        env:
+          COMPOSE_ENV: ${{ inputs.compose_env }}
+        run: printf '%s\n' "$COMPOSE_ENV" | sed '/^[[:space:]]*$/d' >> "$GITHUB_ENV"
+
+      - name: Host prep
+        if: inputs.pre_cmd != ''
+        run: ${{ inputs.pre_cmd }}
+
+      - name: Build images
+        run: docker compose -f "${{ inputs.compose_file }}" build
+
+      - name: Up
+        run: docker compose -f "${{ inputs.compose_file }}" up -d ${{ inputs.up_services }}
+
+      - name: Wait for endpoints
+        env:
+          READY_URLS: ${{ inputs.ready_urls }}
+          READY_TIMEOUT_SEC: ${{ inputs.ready_timeout_sec }}
+        run: |
+          deadline=$(( $(date +%s) + READY_TIMEOUT_SEC ))
+          while read -r url; do
+            [ -n "$url" ] || continue
+            while ! curl -fsS "$url" > /dev/null; do
+              [ "$(date +%s)" -lt "$deadline" ] || { echo "timeout waiting for $url" >&2; exit 1; }
+              sleep 3
+            done
+            echo "ok: $url"
+          done <<< "$READY_URLS"
+
+      - name: Verify
+        if: inputs.verify_cmd != ''
+        run: ${{ inputs.verify_cmd }}
+
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          docker compose -f "${{ inputs.compose_file }}" ps
+          docker compose -f "${{ inputs.compose_file }}" logs --no-color | tail -n 200
+
+      - name: Down
+        if: always()
+        run: docker compose -f "${{ inputs.compose_file }}" down -v

@@ -1,0 +1,118 @@
+name: reusable__common__check_python
+
+on:
+  workflow_call:
+    inputs:
+      setup_cmd:
+        type: string
+        required: false
+        default: 'uv sync --frozen'
+        description: 'Install the project (uv workspace: syncs all members + dev group)'
+      lint_cmd:
+        type: string
+        required: false
+        default: 'make lint'
+        description: 'Lint/format/type/import checks'
+      test_cmd:
+        type: string
+        required: false
+        default: 'make test'
+        description: 'Test suite command'
+      with_postgres:
+        type: boolean
+        required: false
+        default: false
+        description: 'Start a throwaway Postgres and export its DSN before tests'
+      postgres_image:
+        type: string
+        required: false
+        default: 'pgvector/pgvector:pg17'
+      postgres_user:
+        type: string
+        required: false
+        default: 'nk'
+      postgres_password:
+        type: string
+        required: false
+        default: 'pw'
+      postgres_db:
+        type: string
+        required: false
+        default: 'nk'
+      dsn_env:
+        type: string
+        required: false
+        default: 'NK_TEST_DB_DSN'
+        description: 'Name of the env var that receives the DSN (exported via $GITHUB_ENV)'
+
+jobs:
+  check:
+    name: Lint & Test
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache uv
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+          restore-keys: uv-${{ runner.os }}-
+
+      # No third-party setup action. The hosted ubuntu image does not ship uv, so the
+      # pip fallback is the common path: --break-system-packages survives a PEP 668
+      # (externally managed) interpreter and $GITHUB_PATH puts ~/.local/bin on PATH.
+      - name: Ensure uv
+        run: |
+          command -v uv && exit 0
+          python3 -m pip install --user --break-system-packages uv
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install
+        run: ${{ inputs.setup_cmd }}
+
+      - name: Lint
+        run: ${{ inputs.lint_cmd }}
+
+      # `services:` cannot be conditional (`if` is unsupported there); a guarded step
+      # keeps one job for both modes.
+      - name: Start Postgres
+        if: inputs.with_postgres
+        env:
+          PG_IMAGE: ${{ inputs.postgres_image }}
+          PG_USER: ${{ inputs.postgres_user }}
+          PG_PASSWORD: ${{ inputs.postgres_password }}
+          PG_DB: ${{ inputs.postgres_db }}
+        run: |
+          docker run -d --name ci-pg -p 5432:5432 \
+            -e POSTGRES_USER="$PG_USER" \
+            -e POSTGRES_PASSWORD="$PG_PASSWORD" \
+            -e POSTGRES_DB="$PG_DB" \
+            "$PG_IMAGE"
+          # Probe over TCP: during the image's first-run init a temporary server answers
+          # on the unix socket only, which would report a false "ready".
+          for i in $(seq 1 60); do
+            docker exec ci-pg pg_isready -h 127.0.0.1 -U "$PG_USER" -d "$PG_DB" && break
+            sleep 1
+          done
+          # Fail here, with a readable reason, instead of inside the test suite.
+          docker exec ci-pg pg_isready -h 127.0.0.1 -U "$PG_USER" -d "$PG_DB"
+
+      # Dynamic env *keys* do not interpolate, so the caller-chosen variable name is
+      # exported through $GITHUB_ENV instead of an `env:` block. The credentials are
+      # throwaway inputs of the caller workflow, never secrets.
+      - name: Export DSN
+        if: inputs.with_postgres
+        run: echo "${{ inputs.dsn_env }}=postgresql://${{ inputs.postgres_user }}:${{ inputs.postgres_password }}@127.0.0.1:5432/${{ inputs.postgres_db }}" >> "$GITHUB_ENV"
+
+      - name: Test
+        run: ${{ inputs.test_cmd }}
+
+      # Hosted runners are ephemeral; a self-hosted one must not keep `ci-pg` around,
+      # or the next run fails with "The container name is already in use".
+      - name: Stop Postgres
+        if: always() && inputs.with_postgres
+        run: docker rm -f ci-pg
