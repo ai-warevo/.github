@@ -1,6 +1,7 @@
 ---
 name: ai-warevo-pr-manager
 description: Push branch to fork, create PR targeting the organization repo, self-review, and monitor CI
+disable-model-invocation: true
 inputs:
   branch_name:
     type: string

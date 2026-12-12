@@ -1,6 +1,7 @@
 ---
 name: ai-warevo-issue-discoverer
 description: Find, filter, and select the highest-priority open issue from an organization repository
+disable-model-invocation: true
 inputs:
   repo:
     type: string

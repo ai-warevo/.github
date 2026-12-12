@@ -1,6 +1,7 @@
 ---
 name: ai-warevo-cpp-init
 description: Create a new C++23 project from template_cpp generator
+disable-model-invocation: true
 inputs:
   project_name:
     type: string

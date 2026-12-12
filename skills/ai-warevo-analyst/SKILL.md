@@ -1,6 +1,7 @@
 ---
 name: ai-warevo-analyst
 description: Gathering and formalizing requirements through interviews with the customer or stakeholders
+disable-model-invocation: true
 inputs:
   project_name:
     type: string

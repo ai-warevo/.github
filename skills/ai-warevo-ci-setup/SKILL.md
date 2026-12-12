@@ -1,6 +1,7 @@
 ---
 name: ai-warevo-ci-setup
 description: Bootstrap the standard Makefile CI contract and baseline reusable GitHub Actions workflows in a project repository
+disable-model-invocation: true
 inputs:
   repo_path:
     type: string

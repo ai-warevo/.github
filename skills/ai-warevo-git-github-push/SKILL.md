@@ -1,6 +1,7 @@
 ---
 name: ai-warevo-git-github-push
 description: Central reference for git workflow rules and low-level SSH push operations.
+disable-model-invocation: true
 inputs:
   repo:
     type: string

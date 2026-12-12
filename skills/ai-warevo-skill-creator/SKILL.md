@@ -1,6 +1,7 @@
 ---
 name: ai-warevo-skill-creator
 description: Creating new skills and updating the skills repository
+disable-model-invocation: true
 inputs:
   name:
     type: string
@@ -66,6 +67,7 @@ Creating new skills and updating the skills repository.
    - Create the directory if it does not exist
    - Create the file using the repository metadata and content conventions
    - Fill in all mandatory sections, including YAML frontmatter and `## Input Validation`
+   - Put `disable-model-invocation: true` in the frontmatter: a catalog skill loads only when the user names it with a `/name` token
 
 4. **Update `skills/README.md`**
    - Add an entry for the new skill to the catalog

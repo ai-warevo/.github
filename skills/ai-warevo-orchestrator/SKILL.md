@@ -1,6 +1,7 @@
 ---
 name: ai-warevo-orchestrator
 description: Orchestrator skill — coordinates the full pipeline by delegating to specialized sub-skills (ai-warevo-issue-discoverer, ai-warevo-workspace-prepper, ai-warevo-code-impl, ai-warevo-pr-manager)
+disable-model-invocation: true
 inputs:
   issue_number:
     type: integer

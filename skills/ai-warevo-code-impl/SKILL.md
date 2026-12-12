@@ -1,6 +1,7 @@
 ---
 name: ai-warevo-code-impl
 description: Classify the task, implement changes, and run all tests — full implementation cycle
+disable-model-invocation: true
 inputs:
   working_dir:
     type: string

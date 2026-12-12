@@ -1,6 +1,7 @@
 ---
 name: ai-warevo-executor
 description: Execute tasks — pass a path to todo/<name>/ or a specific task_XX.md
+disable-model-invocation: true
 inputs:
   task_path:
     type: string

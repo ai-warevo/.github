@@ -1,6 +1,7 @@
 ---
 name: ai-warevo-planner
 description: Create a project plan, OVERVIEW.md, and task files from requirements documents
+disable-model-invocation: true
 inputs:
   requirements_doc:
     type: markdown

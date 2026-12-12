@@ -1,5 +1,8 @@
 # 📚 Skill Catalog
 
+## Invocation
+Every skill here carries `disable-model-invocation: true`: the model does not see it in its catalog and cannot load it on its own. A skill runs when the user names it with a whitespace-bounded `/name` token in a message, for example `/ai-warevo-planner`.
+
 ## ai-warevo-analyst/ — Analyst
 **Purpose**: Requirements gathering via stakeholder interview.
 **Input**: Project name, context, stakeholders

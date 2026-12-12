@@ -1,6 +1,7 @@
 ---
 name: ai-warevo-workspace-prepper
 description: Prepare the working environment — fork, clone, and create a branch for the selected issue
+disable-model-invocation: true
 inputs:
   repo:
     type: string

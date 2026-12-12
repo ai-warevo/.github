@@ -1,6 +1,7 @@
 ---
 name: ai-warevo-ci-infrastructure-integrator
 description: Merge selected CI/CD infrastructure from a catalog repository into an existing project while preserving project-specific logic
+disable-model-invocation: true
 inputs:
   target_project_path:
     type: string
