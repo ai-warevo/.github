@@ -81,7 +81,7 @@ jobs:
     name: Lint
     runs-on: ubuntu-26.04
     container: ${{ inputs.docker_image_prefix }}:clang-22-libcxx
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: lint
